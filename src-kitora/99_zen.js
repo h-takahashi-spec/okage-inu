@@ -1,0 +1,17 @@
+
+/* 全画面(伊勢編とキトラ編で、おなじもの)。画面のボタンか、Gキー。もどるときは、もう一度か、Esc */
+{ const D = document, H = D.documentElement, rq = H.requestFullscreen || H.webkitRequestFullscreen, ex = D.exitFullscreen || D.webkitExitFullscreen, on = () => !!(D.fullscreenElement || D.webkitFullscreenElement), mem = v => { try { v === undefined || (v ? sessionStorage.setItem('okage-zen', '1') : sessionStorage.removeItem('okage-zen')); return sessionStorage.getItem('okage-zen'); } catch (e) { return null; } };
+  if (rq && (D.fullscreenEnabled || D.webkitFullscreenEnabled)) {
+    const go_ = () => { try { const p = rq.call(H, { navigationUI: 'hide' }); p?.catch?.(() => {}); } catch (e) {} }, flip = () => { if (on()) ex.call(D); else go_(); }, B = [];
+    const st = D.createElement('style'); st.textContent = '#menu #zenT{align-self:end;justify-self:end;margin:2px 0 0 auto;padding:7px 14px;min-height:38px;width:auto;background:#0c1426a8;border:1px solid #fff8e688;border-radius:4px;color:#fff8e6;font:400 16px/1.2 "Yuji Syuku",serif;cursor:pointer;text-shadow:none}#menu #zenT:hover{background:#26355c}#menu #zenT kbd{font:700 11px/1 sans-serif;background:#fffaf0;color:#1a1626;border-radius:3px;padding:3px 6px;margin-left:8px}.fight #zenK{display:none!important}@media(max-width:760px),(max-height:520px){#menu #zenT{grid-column:1/-1}}'; D.head.append(st);
+    const ic = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect x="12" y="20" width="72" height="56" rx="5" fill="#2b1c14"/><rect x="16" y="24" width="64" height="48" rx="3" fill="#c98a4a"/><rect x="21" y="29" width="54" height="38" fill="#f6e6c0"/><g fill="none" stroke="#a62c18" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M29 44V36h9M58 36h9v8M67 52v8h-9M38 60h-9v-8"/></g></svg>');
+    const tb = D.createElement('button'); tb.id = 'zenK'; tb.innerHTML = `<img src="${ic}" alt=""><span>全画面</span><kbd class="k">G</kbd>`; $('tools').prepend(tb); B.push(tb.querySelector('span'));
+    const mb = D.createElement('button'); mb.id = 'zenT'; mb.innerHTML = '<span>全画面であそぶ</span><kbd>G</kbd>'; const put = () => $('menu').append(mb); put(); setTimeout(put, 60); B.push(mb.querySelector('span'));
+    for (const b of [tb, mb]) b.addEventListener('click', e => { e.stopPropagation(); flip(); b.blur(); });
+    addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || !(e.code === 'KeyG' || e.key === 'g' || e.key === 'G') || /INPUT|TEXTAREA/.test(D.activeElement?.tagName)) return; flip(); });
+    let last = false; const ch = () => { last = on(); if (last) mem(1); else setTimeout(() => { if (!on()) mem(0); }, 1500); /* ページがかわる途中なら、ここは動かない */ B[0].textContent = last ? 'もどす' : '全画面'; B[1].textContent = last ? '全画面をやめる' : '全画面であそぶ'; dispatchEvent(new Event('resize')); }; D.addEventListener('fullscreenchange', ch); D.addEventListener('webkitfullscreenchange', ch);
+    /* 編をまたいで、ページがかわっても、つぎに画面へふれたところで、全画面にもどす */
+    if (mem()) { const f = e => { if (['Escape', 'g', 'G', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key) || e.target?.closest?.('#zenK,#zenT')) return; removeEventListener('pointerup', f); removeEventListener('keydown', f); if (!on() && mem()) go_(); }; addEventListener('pointerup', f); addEventListener('keydown', f); }
+    { const h = $('uiHelp')?.children; const d = h && [...h].find(q => q.querySelector('h3')?.textContent === '道具'); if (d) d.insertAdjacentHTML('beforeend', '<p><span>全画面(もどるときは、もう一度か Esc)</span><kbd class="k">G</kbd></p>'); }
+  }
+}

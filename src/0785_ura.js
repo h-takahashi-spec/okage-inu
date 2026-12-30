@@ -1,0 +1,21 @@
+
+/* =====================================================================
+   裏ではたらく人と、庭の生きもの
+   ===================================================================== */
+const URAP = [];
+{
+  const at = (i, u, v) => { const [x, y, z, a] = SHL[i], c = Math.cos(a), s = Math.sin(a), X = x + u * c + v * s, Z = z - u * s + v * c; return { x: X, z: Z, y: groundH(X, Z), a }; }, find = (t, n, f = () => 1) => { let c = 0; for (let i = 0; i < SHL.length; i++) if (SHL[i][4] === t && f(SHL[i], i) && c++ === n) return i; return -1; };
+  const add = (i, u, v, ry, role, seed, name, vo, act, lines, o) => { if (i < 0) return; const p = at(i, u, v), g = person(rng(seed), Object.assign({ role }, o)); g.position.set(p.x, p.y, p.z); g.rotation.y = p.a + ry; if (act === 'tsuku') { const h = new PB(); h.add(CYL, '#b98d58', .10, -.62, .02, .018, .62, .018); h.add(CYL, '#a87a48', .10, -.90, .02, .062, .30, .062, 1.5708); g.arms[0].add(new THREE.Mesh(h.geo(), VCM)); } URAP.push({ g, name, v: vo, act, lines, a0: g.rotation.y, ph: seed }); };
+  const s2 = i => i % 2 ? 1 : -1; let i = find('hatago', 1, q => q[5] % 3 === 1); add(i, s2(i) * 1.55, -4.95, Math.PI, 'onna', 901, '洗濯の女房', 1.15, 'arau', ['旅籠の浴衣は、毎日が山のようさ。……あら、裏口から来たお客は、あんたが初めてだよ', '表の顔は板前、裏の顔は洗濯板、ってね', 'お伊勢さんまで行くのかい。帰りも、うちに寄っておくれよ', '背中の子はね、洗い桶の音で寝るんだよ。ごしごし、がいちばんの子守唄さ', '布団にひげを描いたお客がいてね。……洗っても落ちないから、いまじゃ名物の布団だよ'], { stick: 0, hat: 0 });
+  i = find('udon', 1); add(i, 2.3, -5.6, 2.6, 'jii', 902, 'うどん屋の隠居', .72, 'nobasu', ['伊勢のうどんは、やわらかいのがいいんじゃ。旅で疲れた腹に、やさしかろう', '風のある日は、麺がよう乾く。……これこれ、食うでないぞ', '店はせがれにゆずった。……つゆの味見だけは、ゆずっとらん', '麺がまっすぐ乾いた日は、その日いちにち、まっすぐ生きられる気がするんじゃ'], { stick: 0 });
+  i = find('gofuku', 1, (q, j) => j > 38); add(i, -.9, -4.95, Math.PI, 'musume', 903, '染めもの娘', 1.25, 'nobasu', ['この藍はね、空をまねて染めたの。きれいでしょう', '白い布に、いちばん似合うのは……うん、あんたの足あとかも! だめだめ、冗談よ', '指先が青いのは、染めもの娘のしるし。……お見合いの席でも、かくさなかったわ', '干した反物の下をくぐるとね、七つの空を通りぬけたみたいなの。やってみて'], { parasol: 0 });
+  i = find('mochi', 2, (q, j) => j > 38); add(i, s2(i) * 1.5, -5.75, Math.PI, 'hyakusho', 904, '餅つきの若い衆', .9, 'tsuku', ['よいしょっ、とくらあ! ……おっと、手じゃなくて鼻を出すやつがあるか', '伊勢へ行く人が多いから、ついてもついても足りねえんだ', '杵ってのは、力じゃねえ。相手が手をひっこめるのを、信じて待つことさ', 'つきたての餅は、伸びる。おれの背は、もう伸びねえ。……食うか?'], { kago: 0, hat: 0 });
+  i = find('sakaya', 2); add(i, -s2(i) * 2.9, -5.6, -s2(i) * 1.2, 'akindo', 905, '酒屋の桶番', .78, 'arau', ['この大桶、ひとつで三十石。水だけでも、伊勢の山がひとつ入る……は、言いすぎか', '桶は、ひっくり返して乾かすのが肝心だ。人も、たまには寝ころばねえとな', '桶の中で「おーい」と言うと、三人ぶん返ってくる。ひとりで働くにゃ、ちょうどいい', '杜氏の親方はな、桶をたたいた音だけで、酒の機嫌がわかるんだとよ'], { carry: 0 });
+  // にわとりと、ねこ
+  const r = rng(77); for (const [n, m] of [[3, 3], [11, 4], [20, 3], [29, 3], [43, 4], [55, 3], [67, 3], [80, 3]]) for (let q = 0; q < m; q++) { const p = at(n, -1 + r() * 2, -5.6 - r() * 2.8); addFowl('tori', p.x, p.z, { ground: 1, c: ['#b8602c', '#f7f3ea', '#7a4a2c', '#d89a4a'][(n + q) % 4] }); }
+  [[2, 0], [18, 1], [47, 2], [62, 3], [76, 1]].forEach(([n, v]) => { const p = at(n, 1.4, -5.3); addBeast('neko', p.x, p.z, { v, sc: 1.1, fear: 0, range: 2.6, sit: 1, tame: 1 }); });
+}
+function uraActions(near) { for (const q of URAP) if (q.g.visible) { const d = Math.hypot(q.g.position.x - dog.pos.x, q.g.position.z - dog.pos.z); if (d < 2.5) near.push([2.95, `${q.name}と話す`, async () => { const L = q.lines, i = q.n = ((q.n ?? -1) + 1) % L.length; await talk({ g: q.g, name: q.name, v: q.v, get face() { return q.face; }, set face(v) { q.face = v; } }, [L[i]]); }, d]); } }
+function updateUra(dt, t) {
+  updateYards(dt); for (const q of URAP) { const g = q.g, d = Math.hypot(g.position.x - dog.pos.x, g.position.z - dog.pos.z); g.visible = d < 70 && U.uNight.value < .75 && !OP.on; if (!g.visible) continue; idlePerson(g, t, q.ph); const w = q.face === undefined ? 1 : 0; q.k = damp(q.k ?? 1, w, 5, dt); g.rotation.y += angDelta(g.rotation.y, q.face ?? q.a0) * (1 - Math.exp(-5 * dt)); const s = Math.sin(t * (q.act === 'tsuku' ? 3.2 : 4.4) + q.ph), k = q.k; let bx = 0, a = [-.12, -.12]; if (q.act === 'arau') { bx = .62; a = [-.75 + s * .22, -.75 + s * .22]; } else if (q.act === 'nobasu') { bx = .16; a = [-1.15 + Math.sin(t * 1.3) * .18, -1.15 - Math.sin(t * 1.3) * .18]; } else { bx = .15 + Math.max(0, s) * .5; a = [-2.5 + Math.max(0, s) * 1.9, -2.5 + Math.max(0, s) * 1.9]; } g.up.rotation.x = (g.userData.o.stoop || 0) + bx * k; g.arms.forEach((m, i) => { if (!m.fix) m.rotation.x = lerp(m.rotation.x, a[i], k); }); g.head.rotation.x = -bx * .35 * k; }
+}
