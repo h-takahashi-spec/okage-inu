@@ -2,7 +2,13 @@
 /* ===== キトラ編 2. 画面と操作 ===== */
 const keys = {}, press1 = new Set(); let nearAct = null;
 const SAVE = 'okage-kitora-v1'; let rec = {}; try { rec = JSON.parse(localStorage.getItem(SAVE)) || {}; } catch (e) {}
-const store = () => { rec = { step: G.step, aq: G.aq, clock: G.clock, px: dog.pos.x, pz: dog.pos.z, crow: G.crow, dango: G.dango, sen: G.sen, met: G.met, knows: G.knows, gem: G.gem, won: G.won, seen: G.seen, clear: rec.clear || G.clear || 0 }; try { localStorage.setItem(SAVE, JSON.stringify(rec)); } catch (e) {} };
+/* 前の版で、題の画面から歌を聴くと、記録がからっぽになることがあった。クリアずみなら、もとにもどす */
+if (rec.clear && ['ending', 'end'].includes(rec.step) && !rec.won?.W) { rec.step = 'end'; rec.won = { S: 1, E: 1, N: 1, W: 1 }; rec.seen = Object.assign({ iwato: 1, gem: 1, prac: 1, w1: 1, w2: 1, w3: 1 }, rec.seen); }
+let furui = 0; addEventListener('storage', e => { if (e.key === SAVE) furui = 1; }); // ほかの窓で、あそんでいる
+const store = () => { furui = 0; const p = G.busy && rec.zone === G.zone && rec.px !== undefined ? [rec.px, rec.pz] : [dog.pos.x, dog.pos.z]; rec = { step: G.step, zone: G.zone, aq: G.aq, clock: G.clock, px: p[0], pz: p[1], crow: G.crow, dango: G.dango, sen: G.sen, met: G.met, knows: G.knows, gem: G.gem, won: G.won, seen: G.seen, clear: rec.clear || G.clear || 0 }; try { localStorage.setItem(SAVE, JSON.stringify(rec)); } catch (e) {} };
+/* ひとりでに、しるす。歩いているときだけ(会話・戦い・歌のあいだは、しない) */
+const jido = () => { if (!furui && G.mode === 'play' && !G.busy && !G.fight && !FILM.on && ['asuka', 'hub'].includes(G.step) && G.zone === G.step) store(); };
+setInterval(jido, 15000); addEventListener('pagehide', jido); document.addEventListener('visibilitychange', () => { if (document.hidden) jido(); });
 try { G.coat = JSON.parse(localStorage.getItem('okage-inu-v3') || 'null')?.coat || localStorage.getItem('okage-coat') || 'aka'; } catch (e) {}
 const FAST = params.has('fast');
 let fadeTo = 1, fadeV = 1, fadeK = 2.2, whiteV = 0, whiteTo = 0, shakeV = 0, slow = 1;
