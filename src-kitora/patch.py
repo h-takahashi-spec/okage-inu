@@ -85,3 +85,9 @@ _one("const wg = Math.sin(t * (8 + d.wag * 5)) * (.10 + d.wag * .55);","d.wagP =
 
 # 橋の欄干:下をくぐるものには、あたらない
 _one("if (c.off || c.nv || y > c.top) continue;","if (c.off || c.nv || y > c.top || y < (c.bot ?? -999)) continue;")
+
+# 当たりの手ごたえ:伊勢編のものを、そのまま
+_y=R('src-ise/074_yokai.js'); _y=_y[_y.index('/* --- 当たりの手ごたえ'):_y.index('const flat = (r0')]
+for _a1,_b1 in [("'鎮'","'勝'"),("['ガブッ', 'バシッ', 'ドカッ']","['ズバッ', 'バシッ', 'ドカッ']"),("G.shake = Math.max(G.shake || 0, FX.calm ? 0 : [.20, .30, .36][big]);","if (!FX.calm) shake(shakeK[big]);"),("isTouch","matchMedia('(pointer:coarse)').matches")]:
+    assert _y.count(_a1)==1,_a1; _y=_y.replace(_a1,_b1)
+assert js.count('/*ISE_TEGOTAE*/')==1; js=js.replace('/*ISE_TEGOTAE*/',_y)

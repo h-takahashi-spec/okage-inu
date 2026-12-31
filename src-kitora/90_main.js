@@ -2,6 +2,7 @@
 /* ===== キトラ編 9. 毎こま ===== */
 const TOMOSHI = [], tomoshi = () => { for (const [l, p, o] of TOMOSHI) { let q = p, v = 1; while (q && v) { if (!q.visible) v = 0; q = q.parent; } if (v) { p.updateWorldMatrix(true, false); l.position.copy(o).applyMatrix4(p.matrixWorld); } else l.position.set(0, -9999, 0); } };
 function step(dt) {
+  const dt0 = dt; dt = TEGO.stop(dt);
   T += dt; U.uT.value = T; SPK_tick(dt); if (window.__noinput) for (const k in keys) keys[k] = false;
   songTick(dt); for (let i = WAITS.length - 1; i >= 0; i--) if (T >= WAITS[i][0]) { const w = WAITS.splice(i, 1)[0]; w[1](); }
   if (G.mode === 'title') { titleTick(dt); } else {
@@ -14,7 +15,7 @@ function step(dt) {
   ASHI.tick(dt); { const s0 = dog.speed; dog.speed = ASHI.inu(dt); (HERO.on ? animateHero : animateDog)(dt, T); dog.speed = s0; SG.tick(dt); } dog.group.position.copy(dog.pos); dog.group.rotation.y = dog.yaw; if (!HERO.on && !dog.tumble) dog.group.rotation.x = dog.group.rotation.z = 0; TRAIL.tick(HERO.on && HERO.atk > 0, dt);
   if (!HERO.on) { dog.wag = damp(dog.wag, .25, .5, dt); } U.uDog.value.set(dog.pos.x, dog.pos.y, dog.pos.z, dog.speed); U.uPaw.value.forEach(v => v.set(0, -99, 0, 0));
   iwafune.position.set(HX + Math.cos(T * .05) * 58, 20 + Math.sin(T * .4) * .8, Math.sin(T * .05) * 58); iwafune.rotation.y = -T * .05 + 1.5708;
-  MATI(); tomoshi(); camera_(dt, T); cutTick(dt); updateShadow(dog.pos); fadeV += clamp(fadeTo - fadeV, -fadeK * dt, fadeK * dt); $('fade').style.opacity = 1 - fadeV; whiteV += clamp(whiteTo - whiteV, -1.4 * dt, 1.4 * dt); $('white').style.opacity = whiteV; Snd.on && Snd.ambient(G.zone === 'asuka' ? .05 : .03, .015, 0, G.zone === 'mizu' ? .05 : 0);
+  MATI(); tomoshi(); camera_(dt, T); TEGO.tick(dt0); cutTick(dt); updateShadow(dog.pos); fadeV += clamp(fadeTo - fadeV, -fadeK * dt, fadeK * dt); $('fade').style.opacity = 1 - fadeV; whiteV += clamp(whiteTo - whiteV, -1.4 * dt, 1.4 * dt); $('white').style.opacity = whiteV; Snd.on && Snd.ambient(G.zone === 'asuka' ? .05 : .03, .015, 0, G.zone === 'mizu' ? .05 : 0);
 }
 const cq = V3(); function cutTick(dt) { const on = !G.shot && !FILM.on && G.mode === 'play' ? 1 : 0; U.uCutK.value.x = damp(U.uCutK.value.x, on, 8, dt); U.uCutK.value.y = 1; camera.updateMatrixWorld(); cq.copy(dog.pos); cq.y += .7; const d = cq.distanceTo(camera.position); cq.project(camera); U.uCut.value.set((cq.x * .5 + .5) * RW, (cq.y * .5 + .5) * RH, RH * (HERO.on ? .34 : .26), d - .5); U.uCutY.value = dog.pos.y + .15; }
 function SPK_tick(dt) { SPKS.tick(dt); for (let i = FX.length - 1; i >= 0; i--) { const f = FX[i]; f.t += dt; const q = clamp(f.t / f.L); f.f(q, f, dt); if (q >= 1) { f.end?.(); FX.splice(i, 1); } } }
