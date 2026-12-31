@@ -3,7 +3,7 @@
 const KAU = { yari: { n: '落ち星の穂先', e: '槍', t: '槍の強さが、1.2倍', p: 40 }, yoroi: { n: '夕焼けの胴', e: '防具', t: 'まもりが、1.2倍', p: 40 }, mamori: { n: '手をふるお守り', e: 'お守り', t: 'つむじ・遠吠え・奥義が、1.2倍', p: 60 }, dango: { n: 'きびだんご', e: '団子', t: '花が、ふたつ戻る', p: 5 } };
 const kai = k => G.seen['kai_' + k] ? 1.2 : 1;
 /* 四神は、まえより、すこしだけ強い */
-for (const k of ['S', 'E', 'N', 'W']) { const b = BM[k]; b.max = b.hp = Math.round(b.max * 11) / 10; b.at = 1.1; b.df = 1.1; }
+for (const k of ['S', 'E', 'N', 'W']) { const b = BM[k]; b.max = b.hp = Math.round(b.max * 22) / 10; /* 体力は二倍(2026-12-31) */ b.at = 1.1; b.df = 1.1; }
 /* 品物の形。店さき・絵・手わたし・身につけた姿を、おなじ形で */
 const SHINA = (() => { const kin = new THREE.MeshStandardMaterial({ color: '#e2ab42', metalness: .75, roughness: .32 }), hosi = glowM('#ffd06a', 2.0), aka = toonMat({ color: '#c8402c' }), dai = toonMat({ color: '#f08a3a' }), kon = toonMat({ color: '#2a2f5a' }), siro = toonMat({ color: '#fbf4e4' }), A = (g, q, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(q, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = true; g.add(o); return o; };
   const star = (r, d) => { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i * .6283 + 1.5708, q = i % 2 ? r * .46 : r; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } return new THREE.ExtrudeGeometry(s, { depth: d, bevelSize: r * .07, bevelThickness: r * .07, bevelSegments: 2 }).translate(0, 0, -d / 2); };
